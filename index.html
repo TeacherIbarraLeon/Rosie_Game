@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail Dynasty: Studio Sim</title>
+    <style>
+        :root {
+            --pink-light: #ffdeeb;
+            --pink-main: #f06292;
+            --pink-dark: #c2185b;
+            --gold: #d4af37;
+            --bg: #fff5f8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        header {
+            background-color: var(--pink-main);
+            color: white;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        /* --- Nail Painting Area --- */
+        #painting-station {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .nail-canvas {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0;
+        }
+
+        .nail {
+            width: 50px;
+            height: 90px;
+            background-color: #ffe0bd;
+            border-radius: 20px 20px 5px 5px;
+            border: 2px solid #e0c0a0;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nail:hover {
+            transform: translateY(-5px);
+            border-color: var(--pink-main);
+        }
+
+        .nail-polish-layer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background-color: transparent;
+            transition: height 0.5s ease-out;
+            border-radius: 18px 18px 0 0;
+        }
+
+        /* --- Controls --- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-swatch {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        .color-swatch.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        button {
+            background-color: var(--pink-main);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--pink-dark);
+        }
+
+        /* --- Shop Sidebar --- */
+        #retail-shop {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .stat-box {
+            background: var(--pink-light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--pink-dark);
+        }
+
+        .product-card {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-info h4 { margin: 0; font-size: 14px; }
+        .product-info p { margin: 0; font-size: 12px; color: #777; }
+
+        .sell-btn {
+            font-size: 12px;
+            padding: 5px 10px;
+            background-color: #4CAF50;
+        }
+
+        /* --- Footer/Notifications --- */
+        #status-bar {
+            position: fixed;
+            bottom: 20px;
+            background: #333;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💅 NAIL DYNASTY 💅</h1>
+    <p>Design • Sell • Conquer</p>
+</header>
+
+<div id="game-container">
+    <!-- Main Gameplay Area -->
+    <section id="painting-station">
+        <h2>Service Station</h2>
+        <p>Pick a color and click a nail to paint it!</p>
+        
+        <div class="controls">
+            <div class="color-swatch active" style="background-color: #ff4d6d;" onclick="selectColor('#ff4d6d', this)"></div>
+            <div class="color-swatch" style="background-color: #72efdd;" onclick="selectColor('#72efdd', this)"></div>
+            <div class="color-swatch" style="background-color: #ffea00;" onclick="selectColor('#ffea00', this)"></div>
+            <div class="color-swatch" style="background-color: #9d4edd;" onclick="selectColor('#9d4edd', this)"></div>
+            <div class="color-swatch" style="background-color: #333333;" onclick="selectColor('#333333', this)"></div>
+            <div class="color-swatch" style="background-color: #ffffff;" onclick="selectColor('#ffffff', this)"></div>
+        </div>
+
+        <div class="nail-canvas">
+            <div class="nail" onclick="paintNail(this)"><div class="nail-polish-layer"></div></div>
+            <div class="nail" onclick="paintNail(this)"><div class="nail-polish-layer"></div></div>
+            <div class="nail" onclick="paintNail(this)"><div class="nail-polish-layer"></div></div>
+            <div class="nail" onclick="paintNail(this)"><div class="nail-polish-layer"></div></div>
+            <div class="nail" onclick="paintNail(this)"><div class="nail-polish-layer"></div></div>
+        </div>
+
+        <button onclick="finishService()">Complete Set & Earn $50</button>
+        <button style="background: #999; margin-left: 10px;" onclick="resetNails()">Reset</button>
+    </section>
+
+    <!-- Business/Retail Area -->
+    <aside id="retail-shop">
+        <div class="stat-box">
+            <div>Salon Balance</div>
+            <div class="stat-value" id="balance">$100</div>
+        </div>
+
+        <h3>Retail Corner</h3>
+        <div class="product-card">
+            <div class="product-info">
+                <h4>Cuticle Oil</h4>
+                <p>Profit: +$15</p>
+            </div>
+            <button class="sell-btn" onclick="sellProduct(15, 'Cuticle Oil')">Sell</button>
+        </div>
+        <div class="product-card">
+            <div class="product-info">
+                <h4>Press-On Kit</h4>
+                <p>Profit: +$35</p>
+            </div>
+            <button class="sell-btn" onclick="sellProduct(35, 'Press-On Kit')">Sell</button>
+        </div>
+        <div class="product-card">
+            <div class="product-info">
+                <h4>Hand Cream</h4>
+                <p>Profit: +$10</p>
+            </div>
+            <button class="sell-btn" onclick="sellProduct(10, 'Hand Cream')">Sell</button>
+        </div>
+    </aside>
+</div>
+
+<div id="status-bar">Success!</div>
+
+<script>
+    let currentMoney = 100;
+    let selectedColor = '#ff4d6d';
+
+    function selectColor(color, element) {
+        selectedColor = color;
+        // Update UI
+        document.querySelectorAll('.color-swatch').forEach(swatch => {
+            swatch.classList.remove('active');
+        });
+        element.classList.add('active');
+    }
+
+    function paintNail(nailElement) {
+        const layer = nailElement.querySelector('.nail-polish-layer');
+        layer.style.backgroundColor = selectedColor;
+        layer.style.height = '100%';
+        notify("Nail Painted!");
+    }
+
+    function resetNails() {
+        document.querySelectorAll('.nail-polish-layer').forEach(layer => {
+            layer.style.height = '0%';
+        });
+    }
+
+    function finishService() {
+        updateMoney(50);
+        notify("Set Finished! Earned $50 tip.");
+        resetNails();
+    }
+
+    function sellProduct(profit, name) {
+        updateMoney(profit);
+        notify("Sold " + name + "!");
+    }
+
+    function updateMoney(amount) {
+        currentMoney += amount;
+        document.getElementById('balance').innerText = "$" + currentMoney;
+    }
+
+    function notify(text) {
+        const bar = document.getElementById('status-bar');
+        bar.innerText = text;
+        bar.style.opacity = 1;
+        setTimeout(() => {
+            bar.style.opacity = 0;
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
